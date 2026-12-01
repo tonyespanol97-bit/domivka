@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Домівка — неофіційний довідник для українців в Іспанії: теми, кроки, чек-листи.">
+<title>Домівка</title>
+<link rel="stylesheet" href="style.css">
+<!-- Офіційний скрипт Telegram Mini Apps. Поза Telegram сторінка працює як звичайний сайт. -->
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+<header class="top">
+  <button class="back" id="back" type="button" hidden aria-label="Назад">‹ Назад</button>
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
+      <rect width="64" height="32" fill="#0057B7"/>
+      <rect y="32" width="64" height="32" fill="#FFD500"/>
+      <path d="M32 12 L52 30 H47 V52 H17 V30 H12 Z" fill="#fff"/>
+      <path d="M32 47 C24 41 21 37 21 33.5 C21 30.5 23.3 28.5 26 28.5 C28.4 28.5 30.4 30 32 32 C33.6 30 35.6 28.5 38 28.5 C40.7 28.5 43 30.5 43 33.5 C43 37 40 41 32 47 Z" fill="#C8102E"/>
+    </svg>
+    <div>
+      <div class="name">Домівка</div>
+      <div class="tagline">Довідник для українців в Іспанії</div>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <a href="#" data-tab="list" class="tab">Теми</a>
+  <a href="#path" data-tab="path" class="tab">Мій шлях</a>
+</nav>
+
+<main id="app" tabindex="-1"><p class="muted pad">Завантаження…</p></main>
+
+<footer class="foot">
+  Неофіційний волонтерський довідник, не державний сервіс. Галочки зберігаються тільки у вас (у Telegram або в цьому браузері).
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
