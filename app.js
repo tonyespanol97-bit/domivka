@@ -189,26 +189,58 @@
     });
   }
 
+  /* ---------- Регіони: "#regions" список, "#r-<id>" регіон ---------- */
+  var REG = window.DOMIVKA_REGIONS || { common: [], regions: [] };
+  function findReg(h) { return h.indexOf("r-") === 0 ? REG.regions.filter(function (r) { return r.id === h.slice(2); })[0] : null; }
+  function viewRegions() {
+    var html = '<p class="muted" style="margin:0 0 10px">Офіційні сайти: запис на прийом, медицина, робота — по вашій громаді та провінції.</p>';
+    html += '<article class="card"><h2>Для всієї Іспанії</h2><ul class="links">' + REG.common.map(function (c) {
+      return "<li>🔗 " + linkHtml(c.url, c.name) + "</li>"; }).join("") + "</ul></article>";
+    html += '<h2 style="margin:16px 0 8px">Ваша громада</h2><ul class="list">' + REG.regions.map(function (r) {
+      return '<li><a class="item" href="#r-' + esc(r.id) + '"><span class="lbl">' + esc(r.name) + '<span class="sub">' + esc(r.es) + '</span></span><span class="chev">›</span></a></li>';
+    }).join("") + "</ul>";
+    html += '<div class="disc">' + esc(DATA.disclaimer) + " Дані перевірено: " + esc(REG.checked || "") + ".</div>";
+    app.innerHTML = html;
+  }
+  function viewRegion(r) {
+    var html = '<article class="card"><h1>' + esc(r.name) + '</h1><p class="muted">' + esc(r.es) + "</p>";
+    if (r.health) html += "<h2>🏥 Медицина (картка пацієнта)</h2><ul class=\"links\"><li>🔗 " + linkHtml(r.health.url, r.health.name) + "</li></ul>";
+    if (r.employment) html += "<h2>💼 Служба зайнятості</h2><ul class=\"links\"><li>🔗 " + linkHtml(r.employment.url, r.employment.name) + "</li></ul>";
+    if (r.provinces.length) {
+      html += "<h2>🪪 Іноземці (extranjería) по провінціях</h2><ul class=\"links\">" + r.provinces.map(function (p) {
+        return "<li>🔗 " + linkHtml(p.url, p.name + " (" + p.es + ")") + "</li>"; }).join("") + "</ul>";
+      html += '<p class="muted">Запис на прийом (cita previa) для TIE і відбитків — через загальний сайт ICP у розділі «Регіони».</p>';
+    }
+    html += "</article>";
+    html += '<div class="disc">' + esc(DATA.disclaimer) + " Посилання ведуть на офіційні сайти; уточнюйте там.</div>";
+    app.innerHTML = html;
+  }
+
   /* ---------- Маршрути: "" список, "#path" мій шлях, "#t2" тема ---------- */
   function render() {
     var h = (location.hash || "").replace(/^#/, "");
     var t = find(h);
-    var tab = h === "path" ? "path" : (t ? "" : "list");
+    var r = findReg(h);
+    var tab = h === "path" ? "path" : (h === "regions" || r) ? "regions" : (t ? "" : "list");
     Array.prototype.forEach.call(document.querySelectorAll(".tab"), function (a) {
       a.classList.toggle("on", a.getAttribute("data-tab") === tab);
     });
-    var inner = !!t;
+    var inner = !!t || !!r;
     backBtn.hidden = !inner || !!tg;
     try {
       if (tg && tg.BackButton) { if (inner) tg.BackButton.show(); else tg.BackButton.hide(); }
     } catch (e) {}
     if (t) viewTopic(t);
+    else if (r) viewRegion(r);
+    else if (h === "regions") viewRegions();
     else if (h === "path") viewPath();
     else viewList();
     if (inner) window.scrollTo(0, 0);
   }
 
+  var landed = false; // відкрили одразу тему за посиланням — «Назад» веде до списку тем
   function goBack() {
+    if (landed) { landed = false; location.hash = (location.hash.indexOf("#r-") === 0) ? "regions" : ""; return; }
     if (history.length > 1) history.back(); else location.hash = "";
   }
   backBtn.addEventListener("click", goBack);
@@ -224,6 +256,13 @@
       else if (tg.openLink) { ev.preventDefault(); tg.openLink(href); }
     } catch (e) { /* залишаємо звичайне посилання */ }
   });
+
+  // Пряме посилання на тему: t.me/domivka_es_bot?startapp=t2 (у Telegram) або сайт ?t=t2
+  try {
+    var sp = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) ||
+      new URLSearchParams(location.search).get("t");
+    if (sp && (find(sp) || findReg(sp)) && !location.hash) { history.replaceState(null, "", "#" + sp); landed = true; }
+  } catch (e) {}
 
   window.addEventListener("hashchange", render);
   loadLocal();
